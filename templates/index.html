@@ -1,0 +1,177 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - StudyFlow{% endblock %}
+
+{% block main %}
+<div class="dashboard-container">
+    
+    <div class="dashboard-header">
+        <div>
+            <h1>Welcome back! 👋</h1>
+            <p class="subtitle">Here's your study overview for today</p>
+        </div>
+        <div class="quick-actions">
+            <a href="/timer" class="btn btn-primary">Start Timer</a>
+            <a href="/planner" class="btn btn-secondary">Plan Session</a>
+        </div>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🔥</div>
+            <div class="stat-content">
+                <h3>{{ streak }}</h3>
+                <p>Day Streak</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                <h3>{{ total_today }}</h3>
+                <p>Minutes Today</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-content">
+                <h3>{{ sessions_today|length }}</h3>
+                <p>Sessions Today</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">🎯</div>
+            <div class="stat-content">
+                <h3>{{ subjects|length }}</h3>
+                <p>Active Subjects</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="dashboard-section">
+        <h2>Today's Schedule</h2>
+        
+        {% if planned_today %}
+        <div class="schedule-list">
+            {% for session in planned_today %}
+            <div class="schedule-item">
+                <div class="schedule-color" style="background-color: {{ session.color }}"></div>
+                <div class="schedule-info">
+                    <h4>{{ session.subject_name }}</h4>
+                    <p>
+                        {% if session.planned_time %}
+                        {{ session.planned_time }} • 
+                        {% endif %}
+                        {{ session.planned_duration }} minutes
+                    </p>
+                </div>
+                <button class="btn-small" onclick="completeSession({{ session.id }})">Complete</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No sessions planned for today. <a href="/planner">Plan a session</a></p>
+        {% endif %}
+    </div>
+    
+    <div class="dashboard-section">
+        <h2>Recent Sessions</h2>
+        
+        {% if sessions_today %}
+        <div class="sessions-list">
+            {% for session in sessions_today %}
+            <div class="session-card">
+                <div class="session-color-bar" style="background-color: {{ session.color }}"></div>
+                <div class="session-details">
+                    <h4>{{ session.subject_name }}</h4>
+                    <p class="session-time">{{ session.duration_minutes }} minutes</p>
+                    {% if session.notes %}
+                    <p class="session-notes">{{ session.notes }}</p>
+                    {% endif %}
+                </div>
+                <div class="session-type-badge">
+                    {% if session.session_type == 'timer' %}
+                    ⏱️ Timer
+                    {% elif session.session_type == 'planned' %}
+                    📅 Planned
+                    {% else %}
+                    ✏️ Manual
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-state">No sessions yet today. <a href="/timer">Start studying</a></p>
+        {% endif %}
+    </div>
+    <div class="dashboard-section">
+        <h2>Recent Achievements</h2>
+        
+        <div id="achievements-list" class="achievements-list">
+            <!-- Achievements will be loaded here -->
+        </div>
+    </div>
+    
+</div>
+
+<script>
+// Load recent achievements
+async function loadAchievements() {
+    try {
+        const response = await fetch('/api/achievements');
+        const achievements = await response.json();
+        
+        const achievementsList = document.getElementById('achievements-list');
+        
+        if (achievements.length === 0) {
+            achievementsList.innerHTML = '<p class="empty-state">No achievements yet. Keep studying to unlock them!</p>';
+            return;
+        }
+        
+        achievementsList.innerHTML = achievements.slice(0, 3).map(achievement => `
+            <div class="achievement-item">
+                <div class="achievement-info">
+                    <h4>${achievement.achievement_name}</h4>
+                    <p>${achievement.description}</p>
+                    <small>Earned ${new Date(achievement.earned_at).toLocaleDateString()}</small>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading achievements:', error);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadAchievements);
+
+<script>
+async function completeSession(sessionId) {
+    const actualDuration = prompt('How many minutes did you actually study?');
+    
+    if (!actualDuration || isNaN(actualDuration)) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/planner/complete/${sessionId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                actual_duration: parseInt(actualDuration)
+            })
+        });
+        
+        if (response.ok) {
+            location.reload();
+        }
+    } catch (error) {
+        console.error('Error completing session:', error);
+    }
+}
+</script>
+{% endblock %}

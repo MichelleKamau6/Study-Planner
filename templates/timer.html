@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+
+{% block title %}Timer - StudyFlow{% endblock %}
+
+{% block main %}
+<div class="timer-container">
+    
+    <div class="timer-card">
+        <h1 class="timer-title">Study Timer</h1>
+        
+        <div class="timer-display-container">
+            <svg class="timer-progress-ring" width="300" height="300">
+                <circle cx="150" cy="150" r="120" stroke="#e5e7eb" stroke-width="8" fill="transparent"/>
+                <circle id="progress-ring" cx="150" cy="150" r="120" stroke="#3B82F6" stroke-width="8" 
+                        fill="transparent" stroke-linecap="round"
+                        style="stroke-dasharray: 754; stroke-dashoffset: 754; transform: rotate(-90deg); transform-origin: center;"/>
+            </svg>
+            <div class="timer-display" id="timer-display">25:00</div>
+        </div>
+        
+        <div class="timer-controls">
+            <div class="duration-selector">
+                <label for="duration-select">Duration:</label>
+                <select id="duration-select" class="form-control">
+                    <option value="15">15 minutes</option>
+                    <option value="25" selected>25 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="90">1.5 hours</option>
+                    <option value="120">2 hours</option>
+                    <option value="custom">Custom...</option>
+                </select>
+                <input type="number" id="custom-duration" class="form-control" placeholder="Minutes" style="display: none;">
+            </div>
+            
+            <div class="timer-buttons">
+                <button id="start-btn" class="btn btn-primary btn-large">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    Start
+                </button>
+                <button id="pause-btn" class="btn btn-secondary btn-large" style="display: none;">
+                    <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                    </svg>
+                    Pause
+                </button>
+                <button id="reset-btn" class="btn btn-outline">Reset</button>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<div id="completion-modal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Great Work! 🎉</h2>
+        <p>You've completed a study session!</p>
+        
+        <div class="form-group">
+            <label>Duration: <span id="session-duration-display"></span></label>
+        </div>
+        
+        <div class="form-group">
+            <label for="session-subject">Subject:</label>
+            <input type="text" id="session-subject" class="form-control" placeholder="e.g., Mathematics" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="session-notes">Notes (optional):</label>
+            <textarea id="session-notes" class="form-control" rows="3" placeholder="What did you study?"></textarea>
+        </div>
+        
+        <button id="save-session-btn" class="btn btn-primary">Save Session</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/timer.js"></script>
+{% endblock %}

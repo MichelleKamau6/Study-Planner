@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+
+{% block title %}Subjects - StudyFlow{% endblock %}
+
+{% block main %}
+<div class="subjects-container">
+    
+    <div class="subjects-header">
+        <h1>My Subjects</h1>
+        <p class="subtitle">Subjects are automatically created when you log study sessions</p>
+    </div>
+    
+    {% if subjects %}
+    <div class="subjects-grid">
+        {% for subject in subjects %}
+        <div class="subject-card">
+            <div class="subject-card-header">
+                <div class="subject-color-indicator" style="background-color: {{ subject.color }}"></div>
+                <h3>{{ subject.name }}</h3>
+            </div>
+            
+            <div class="subject-stats">
+                <div class="stat">
+                    <span class="stat-label">This Week</span>
+                    <span class="stat-value">{{ (subject.total_minutes / 60)|round(1) }}h</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Weekly Goal</span>
+                    <span class="stat-value">{{ subject.goal_hours_per_week }}h</span>
+                </div>
+            </div>
+            
+            <div class="subject-progress">
+                {% set progress = ((subject.total_minutes / 60 / subject.goal_hours_per_week) * 100)|round if subject.goal_hours_per_week > 0 else 0 %}
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ [progress, 100]|min }}%; background-color: {{ subject.color }}"></div>
+                </div>
+                <span class="progress-percentage">{{ [progress, 100]|min }}%</span>
+            </div>
+            
+            <div class="subject-actions">
+                <button class="btn-small btn-outline" onclick="editSubject({{ subject.id }}, '{{ subject.name }}', '{{ subject.color }}', {{ subject.goal_hours_per_week }})">Edit</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state-large">
+        <svg width="120" height="120" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>No subjects yet</h2>
+        <p>Start studying with the timer to automatically create subjects</p>
+        <a href="/timer" class="btn btn-primary">Start Your First Session</a>
+    </div>
+    {% endif %}
+    
+</div>
+
+<div id="edit-subject-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditSubjectModal()">&times;</span>
+        <h2>Edit Subject</h2>
+        
+        <form id="edit-subject-form">
+            <div class="form-group">
+                <label for="edit-subject-name">Subject Name *</label>
+                <input type="text" id="edit-subject-name" name="name" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-subject-color">Color</label>
+                <input type="color" id="edit-subject-color" name="color" class="form-control-color">
+            </div>
+            
+            <div class="form-group">
+                <label for="edit-goal-hours">Weekly Goal (hours)</label>
+                <input type="number" id="edit-goal-hours" name="goal_hours" class="form-control" min="0" step="0.5">
+            </div>
+            
+            <button type="button" onclick="saveSubjectChanges()" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+
+<script>
+let currentSubjectId = null;
+
+function editSubject(id, name, color, goalHours) {
+    currentSubjectId = id;
+    document.getElementById('edit-subject-name').value = name;
+    document.getElementById('edit-subject-color').value = color;
+    document.getElementById('edit-goal-hours').value = goalHours;
+    document.getElementById('edit-subject-modal').style.display = 'block';
+}
+
+function closeEditSubjectModal() {
+    document.getElementById('edit-subject-modal').style.display = 'none';
+}
+
+async function saveSubjectChanges() {
+    const name = document.getElementById('edit-subject-name').value;
+    const color = document.getElementById('edit-subject-color').value;
+    const goalHours = document.getElementById('edit-goal-hours').value;
+    
+    try {
+        const response = await fetch(`/api/subjects/${currentSubjectId}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                name: name,
+                color: color,
+                goal_hours: goalHours
+            })
+        });
+        
+        if (response.ok) {
+            location.reload();
+        }
+    } catch (error) {
+        console.error('Error updating subject:', error);
+    }
+}
+</script>
+{% endblock %}

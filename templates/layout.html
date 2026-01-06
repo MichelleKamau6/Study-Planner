@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StudyFlow{% endblock %}</title>
+    
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body {% if dark_mode %}class="dark-mode"{% endif %}>
+    
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <a href="/">
+                    <svg class="logo-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="logo-text">StudyFlow</span>
+                </a>
+            </div>
+            
+            {% if session.user_id %}
+            <div class="nav-menu-toggle" id="nav-toggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            
+            <ul class="nav-menu" id="nav-menu">
+                <li><a href="/" class="nav-link">Dashboard</a></li>
+                <li><a href="/timer" class="nav-link">Timer</a></li>
+                <li><a href="/planner" class="nav-link">Planner</a></li>
+                <li><a href="/subjects" class="nav-link">Subjects</a></li>
+                <li><a href="/analytics" class="nav-link">Analytics</a></li>
+                <li><a href="/settings" class="nav-link">Settings</a></li>
+                <li><a href="/logout" class="nav-link">Logout</a></li>
+            </ul>
+            
+            <div class="nav-actions">
+                <label class="dark-mode-toggle">
+                    <input type="checkbox" id="dark-mode-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+    
+    <main class="main-content">
+        {% block main %}{% endblock %}
+    </main>
+    
+    <footer class="footer">
+        <p>&copy; 2025 StudyFlow. Built for CS50x Final Project.</p>
+    </footer>
+    
+    <script src="/static/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

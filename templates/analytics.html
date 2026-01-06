@@ -1,0 +1,72 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics - StudyFlow{% endblock %}
+
+{% block main %}
+<div class="analytics-container">
+    
+    <div class="analytics-header">
+        <h1>Study Analytics</h1>
+        <div class="period-selector">
+            <button id="period-week" class="period-btn active">Week</button>
+            <button id="period-month" class="period-btn">Month</button>
+            <button id="period-year" class="period-btn">Year</button>
+        </div>
+    </div>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-content">
+                <h3 id="total-hours">0</h3>
+                <p>Total Hours</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">📚</div>
+            <div class="stat-content">
+                <h3 id="total-sessions">0</h3>
+                <p>Study Sessions</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-content">
+                <h3 id="avg-session">0</h3>
+                <p>Avg Session (min)</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-content">
+                <h3><a href="/export/sessions" class="btn btn-small">Export CSV</a></h3>
+                <p>Download Data</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Study Time by Subject</h3>
+            <div class="chart-container">
+                <canvas id="subject-chart"></canvas>
+            </div>
+        </div>
+        
+        <div class="chart-card">
+            <h3>Daily Study Time</h3>
+            <div class="chart-container">
+                <canvas id="daily-chart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/analytics.js"></script>
+{% endblock %}
